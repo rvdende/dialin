@@ -19,7 +19,7 @@ struct ContentView: View {
                             Section {
                                 ForEach(group.shots) { shot in
                                     NavigationLink(value: shot.id) {
-                                        ShotRow(shot: shot)
+                                        ShotRow(shot: shot, dialedIn: store.advice(for: shot).dialedIn)
                                     }
                                 }
                                 .onDelete { offsets in
@@ -95,6 +95,7 @@ struct ContentView: View {
 
 struct ShotRow: View {
     let shot: LoggedShot
+    let dialedIn: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -102,7 +103,7 @@ struct ShotRow: View {
                 Text(shot.beanName.isEmpty ? "Unnamed bean" : shot.beanName)
                     .font(.headline)
                 Spacer()
-                if shot.advice.dialedIn {
+                if dialedIn {
                     Image(systemName: "checkmark.seal.fill")
                         .foregroundStyle(.green)
                 }

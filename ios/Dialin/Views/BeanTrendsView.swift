@@ -18,7 +18,23 @@ struct BeanTrendsView: View {
             .sorted { $0.date < $1.date }
     }
 
-    private var targets: Targets { targetsFor(style: style.coreStyle) }
+    private var targets: Targets { store.targets(forBean: beanName, style: style) }
+
+    /// Binds one field of this bean+style's targets, writing back as an override.
+    private func targetBinding(_ keyPath: WritableKeyPath<Targets, Double>) -> Binding<Double> {
+        Binding(
+            get: { store.targets(forBean: beanName, style: style)[keyPath: keyPath] },
+            set: { newValue in
+                var t = store.targets(forBean: beanName, style: style)
+                t[keyPath: keyPath] = newValue
+                // Keep the time window well-formed.
+                if t.timeLowS > t.timeHighS {
+                    if keyPath == \.timeLowS { t.timeHighS = t.timeLowS } else { t.timeLowS = t.timeHighS }
+                }
+                store.setTargets(t, forBean: beanName, style: style)
+            }
+        )
+    }
 
     var body: some View {
         List {
@@ -31,6 +47,21 @@ struct BeanTrendsView: View {
                 .pickerStyle(.segmented)
             }
 
+            Section {
+                targetRow("Ratio", value: targetBinding(\.ratio), step: 0.1, format: "1:%.1f")
+                targetRow("Time from (s)", value: targetBinding(\.timeLowS), step: 1.0, format: "%.0f")
+                targetRow("Time to (s)", value: targetBinding(\.timeHighS), step: 1.0, format: "%.0f")
+                if store.hasTargetOverride(forBean: beanName, style: style) {
+                    Button("Reset to \(style.label) defaults") {
+                        store.clearTargets(forBean: beanName, style: style)
+                    }
+                }
+            } header: {
+                Text("Targets")
+            } footer: {
+                Text("Tuned per bean and style; advice for this bean's shots uses these.")
+            }
+
             if shots.isEmpty {
                 Section {
                     Text("No \(style.label.lowercased()) shots logged for this bean yet.")
@@ -41,7 +72,7 @@ struct BeanTrendsView: View {
                     HStack {
                         stat("Shots", "\(shots.count)")
                         Divider()
-                        stat("Dialed in", "\(shots.filter(\.advice.dialedIn).count)")
+                        stat("Dialed in", "\(shots.filter { store.advice(for: $0).dialedIn }.count)")
                         Divider()
                         if let grind = store.startingGrind(forBean: beanName, style: style) {
                             stat("Next grind", String(format: "%.1f", grind))
@@ -109,6 +140,23 @@ struct BeanTrendsView: View {
             }) {
                 style = latest.effectiveStyle
             }
+        }
+    }
+
+    private func targetRow(
+        _ label: String,
+        value: Binding<Double>,
+        step: Double,
+        format: String
+    ) -> some View {
+        HStack {
+            Text(label)
+            Spacer()
+            Text(String(format: format, value.wrappedValue))
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+            Stepper(label, value: value, step: step)
+                .labelsHidden()
         }
     }
 

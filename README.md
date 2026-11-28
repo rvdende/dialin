@@ -66,6 +66,8 @@ open ios/Dialin.xcodeproj       # build & run from Xcode
 - [ ] First build in Xcode (blocked on installing full Xcode)
 - [x] Brew styles (ristretto / espresso / lungo) with per-style targets;
       bean+style-aware starting-grind suggestions from history
-- [ ] Beans/machines as first-class entities, user-tunable targets
+- [x] User-tunable targets per bean + style (persisted overrides; advice,
+      history suggestions and trend bands all use them)
+- [ ] Machines/grinders as first-class entities (per-grinder step size)
 - [x] Per-bean trends: shot list grouped by bean, grind + brew-time charts
       with CVD-safe diverging taste encoding (Swift Charts)

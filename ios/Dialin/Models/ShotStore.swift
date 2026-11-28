@@ -86,19 +86,78 @@ enum StyleChoice: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+/// User-tuned brew targets for one bean + style, overriding the style default.
+struct TargetOverride: Codable, Equatable {
+    var ratio: Double
+    var timeLowS: Double
+    var timeHighS: Double
+
+    var coreTargets: Targets {
+        Targets(ratio: ratio, timeLowS: timeLowS, timeHighS: timeHighS)
+    }
+
+    init(_ targets: Targets) {
+        ratio = targets.ratio
+        timeLowS = targets.timeLowS
+        timeHighS = targets.timeHighS
+    }
+}
+
 @MainActor
 final class ShotStore: ObservableObject {
     @Published private(set) var shots: [LoggedShot] = []
+    /// Keyed by `overrideKey(bean:style:)`.
+    @Published private(set) var targetOverrides: [String: TargetOverride] = [:]
 
     private let fileURL: URL
+    private let targetsURL: URL
 
     /// `fileURL` is injectable for tests; the default is the app's documents
-    /// directory.
+    /// directory. Target overrides live beside it.
     init(fileURL: URL? = nil) {
-        self.fileURL = fileURL ?? FileManager.default
+        let shotsURL = fileURL ?? FileManager.default
             .urls(for: .documentDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("shots.json")
+        self.fileURL = shotsURL
+        self.targetsURL = shotsURL.deletingLastPathComponent()
+            .appendingPathComponent("targets.json")
         load()
+    }
+
+    // MARK: Targets
+
+    private func overrideKey(bean: String, style: StyleChoice) -> String {
+        "\(bean.trimmingCharacters(in: .whitespaces).lowercased())|\(style.rawValue)"
+    }
+
+    /// Effective targets for a bean + style: the user's override when set,
+    /// otherwise the style default.
+    func targets(forBean bean: String, style: StyleChoice) -> Targets {
+        targetOverrides[overrideKey(bean: bean, style: style)]?.coreTargets
+            ?? targetsFor(style: style.coreStyle)
+    }
+
+    func setTargets(_ targets: Targets, forBean bean: String, style: StyleChoice) {
+        targetOverrides[overrideKey(bean: bean, style: style)] = TargetOverride(targets)
+        saveTargets()
+    }
+
+    func clearTargets(forBean bean: String, style: StyleChoice) {
+        targetOverrides.removeValue(forKey: overrideKey(bean: bean, style: style))
+        saveTargets()
+    }
+
+    func hasTargetOverride(forBean bean: String, style: StyleChoice) -> Bool {
+        targetOverrides[overrideKey(bean: bean, style: style)] != nil
+    }
+
+    /// Advice for a logged shot under that bean's effective targets.
+    func advice(for shot: LoggedShot) -> Advice {
+        advise(
+            shot: shot.coreShot,
+            taste: shot.taste.coreTaste,
+            targets: targets(forBean: shot.beanName, style: shot.effectiveStyle)
+        )
     }
 
     func add(_ shot: LoggedShot) {
@@ -125,7 +184,7 @@ final class ShotStore: ObservableObject {
         guard !history.isEmpty else { return nil }
         return suggestStartingGrind(
             history: history,
-            targets: targetsFor(style: style.coreStyle),
+            targets: targets(forBean: trimmed, style: style),
             step: step
         )
     }
@@ -140,14 +199,23 @@ final class ShotStore: ObservableObject {
     }
 
     private func load() {
-        guard let data = try? Data(contentsOf: fileURL),
-              let decoded = try? JSONDecoder().decode([LoggedShot].self, from: data)
-        else { return }
-        shots = decoded
+        if let data = try? Data(contentsOf: fileURL),
+           let decoded = try? JSONDecoder().decode([LoggedShot].self, from: data) {
+            shots = decoded
+        }
+        if let data = try? Data(contentsOf: targetsURL),
+           let decoded = try? JSONDecoder().decode([String: TargetOverride].self, from: data) {
+            targetOverrides = decoded
+        }
     }
 
     private func save() {
         guard let data = try? JSONEncoder().encode(shots) else { return }
         try? data.write(to: fileURL, options: .atomic)
+    }
+
+    private func saveTargets() {
+        guard let data = try? JSONEncoder().encode(targetOverrides) else { return }
+        try? data.write(to: targetsURL, options: .atomic)
     }
 }

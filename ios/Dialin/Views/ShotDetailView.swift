@@ -3,12 +3,13 @@ import SwiftUI
 /// A logged shot with the engine's advice for the next one.
 struct ShotDetailView: View {
     let shot: LoggedShot
+    @EnvironmentObject private var store: ShotStore
 
     /// Smallest meaningful move on the grinder dial. Hardcoded until grinders
     /// become first-class entities with their own step size.
     private let grinderStep = 0.5
 
-    private var advice: Advice { shot.advice }
+    private var advice: Advice { store.advice(for: shot) }
 
     var body: some View {
         List {
