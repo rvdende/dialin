@@ -15,12 +15,27 @@ struct ContentView: View {
                     )
                 } else {
                     List {
-                        ForEach(store.shots) { shot in
-                            NavigationLink(value: shot.id) {
-                                ShotRow(shot: shot)
+                        ForEach(beanGroups, id: \.name) { group in
+                            Section {
+                                ForEach(group.shots) { shot in
+                                    NavigationLink(value: shot.id) {
+                                        ShotRow(shot: shot)
+                                    }
+                                }
+                                .onDelete { offsets in
+                                    delete(offsets, in: group)
+                                }
+                            } header: {
+                                HStack {
+                                    Text(group.name)
+                                    Spacer()
+                                    NavigationLink(value: group.name) {
+                                        Label("Trends", systemImage: "chart.xyaxis.line")
+                                            .font(.caption)
+                                    }
+                                }
                             }
                         }
-                        .onDelete { store.delete(at: $0) }
                     }
                 }
             }
@@ -29,6 +44,9 @@ struct ContentView: View {
                 if let shot = store.shots.first(where: { $0.id == id }) {
                     ShotDetailView(shot: shot)
                 }
+            }
+            .navigationDestination(for: String.self) { beanName in
+                BeanTrendsView(beanName: beanName)
             }
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
@@ -43,6 +61,35 @@ struct ContentView: View {
                 NewShotView()
             }
         }
+    }
+
+    private struct BeanGroup {
+        let name: String
+        let shots: [LoggedShot]
+    }
+
+    /// Shots grouped per bean (case-insensitive), beans with the newest
+    /// activity first; shots within a group stay newest-first.
+    private var beanGroups: [BeanGroup] {
+        let grouped = Dictionary(grouping: store.shots) { shot in
+            shot.beanName.isEmpty ? "Unnamed bean" : shot.beanName.lowercased()
+        }
+        return grouped.values
+            .map { shots in
+                BeanGroup(
+                    name: shots[0].beanName.isEmpty ? "Unnamed bean" : shots[0].beanName,
+                    shots: shots
+                )
+            }
+            .sorted { ($0.shots.first?.date ?? .distantPast) > ($1.shots.first?.date ?? .distantPast) }
+    }
+
+    private func delete(_ offsets: IndexSet, in group: BeanGroup) {
+        let ids = offsets.map { group.shots[$0].id }
+        let indices = IndexSet(store.shots.enumerated()
+            .filter { ids.contains($0.element.id) }
+            .map(\.offset))
+        store.delete(at: indices)
     }
 }
 
