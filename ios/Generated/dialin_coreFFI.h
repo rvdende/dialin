@@ -259,6 +259,11 @@ RustBuffer uniffi_dialin_core_fn_func_espresso_targets(RustCallStatus *_Nonnull 
 double uniffi_dialin_core_fn_func_shot_ratio(RustBuffer shot, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DIALIN_CORE_FN_FUNC_SUGGEST_STARTING_GRIND
+#define UNIFFI_FFIDEF_UNIFFI_DIALIN_CORE_FN_FUNC_SUGGEST_STARTING_GRIND
+RustBuffer uniffi_dialin_core_fn_func_suggest_starting_grind(RustBuffer history, RustBuffer targets, double step, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DIALIN_CORE_FN_FUNC_SUGGESTED_GRIND
 #define UNIFFI_FFIDEF_UNIFFI_DIALIN_CORE_FN_FUNC_SUGGESTED_GRIND
 RustBuffer uniffi_dialin_core_fn_func_suggested_grind(double current, RustBuffer adjustment, double step, RustCallStatus *_Nonnull out_status
@@ -539,6 +544,12 @@ uint16_t uniffi_dialin_core_checksum_func_espresso_targets(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DIALIN_CORE_CHECKSUM_FUNC_SHOT_RATIO
 #define UNIFFI_FFIDEF_UNIFFI_DIALIN_CORE_CHECKSUM_FUNC_SHOT_RATIO
 uint16_t uniffi_dialin_core_checksum_func_shot_ratio(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DIALIN_CORE_CHECKSUM_FUNC_SUGGEST_STARTING_GRIND
+#define UNIFFI_FFIDEF_UNIFFI_DIALIN_CORE_CHECKSUM_FUNC_SUGGEST_STARTING_GRIND
+uint16_t uniffi_dialin_core_checksum_func_suggest_starting_grind(void
     
 );
 #endif

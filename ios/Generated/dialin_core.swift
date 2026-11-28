@@ -803,6 +803,61 @@ public func FfiConverterTypeTargets_lower(_ value: Targets) -> RustBuffer {
     return FfiConverterTypeTargets.lower(value)
 }
 
+
+/**
+ * A shot plus how it tasted — the unit of dial-in history.
+ */
+public struct TastedShot: Equatable, Hashable {
+    public var shot: Shot
+    public var taste: Taste
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(shot: Shot, taste: Taste) {
+        self.shot = shot
+        self.taste = taste
+    }
+
+    
+}
+
+#if compiler(>=6)
+extension TastedShot: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTastedShot: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TastedShot {
+        return
+            try TastedShot(
+                shot: FfiConverterTypeShot.read(from: &buf), 
+                taste: FfiConverterTypeTaste.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: TastedShot, into buf: inout [UInt8]) {
+        FfiConverterTypeShot.write(value.shot, into: &buf)
+        FfiConverterTypeTaste.write(value.taste, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTastedShot_lift(_ buf: RustBuffer) throws -> TastedShot {
+    return try FfiConverterTypeTastedShot.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTastedShot_lower(_ value: TastedShot) -> RustBuffer {
+    return FfiConverterTypeTastedShot.lower(value)
+}
+
 // Note that we don't yet support `indirect` for enums.
 // See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
 
@@ -1147,6 +1202,31 @@ fileprivate struct FfiConverterSequenceTypeAdjustment: FfiConverterRustBuffer {
         return seq
     }
 }
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeTastedShot: FfiConverterRustBuffer {
+    typealias SwiftType = [TastedShot]
+
+    public static func write(_ value: [TastedShot], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeTastedShot.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [TastedShot] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [TastedShot]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeTastedShot.read(from: &buf))
+        }
+        return seq
+    }
+}
 /**
  * Core entry point: what should change before the next shot?
  */
@@ -1173,6 +1253,21 @@ public func shotRatio(shot: Shot) -> Double  {
     return try!  FfiConverterDouble.lift(try! rustCall() {
     uniffi_dialin_core_fn_func_shot_ratio(
         FfiConverterTypeShot_lower(shot),$0
+    )
+})
+}
+/**
+ * Where to set the grinder when returning to a bean, given its shot history
+ * (newest first). Prefers the most recent dialed-in shot's setting; failing
+ * that, applies the engine's grind advice to the most recent shot. `None`
+ * with no history.
+ */
+public func suggestStartingGrind(history: [TastedShot], targets: Targets, step: Double) -> Double?  {
+    return try!  FfiConverterOptionDouble.lift(try! rustCall() {
+    uniffi_dialin_core_fn_func_suggest_starting_grind(
+        FfiConverterSequenceTypeTastedShot.lower(history),
+        FfiConverterTypeTargets_lower(targets),
+        FfiConverterDouble.lower(step),$0
     )
 })
 }
@@ -1216,6 +1311,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dialin_core_checksum_func_shot_ratio() != 55860) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dialin_core_checksum_func_suggest_starting_grind() != 32894) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dialin_core_checksum_func_suggested_grind() != 1970) {

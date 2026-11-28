@@ -199,6 +199,37 @@ pub fn suggested_grind(current: f64, adjustment: &Adjustment, step: f64) -> Opti
     })
 }
 
+/// A shot plus how it tasted — the unit of dial-in history.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct TastedShot {
+    pub shot: Shot,
+    pub taste: Taste,
+}
+
+/// Where to set the grinder when returning to a bean, given its shot history
+/// (newest first). Prefers the most recent dialed-in shot's setting; failing
+/// that, applies the engine's grind advice to the most recent shot. `None`
+/// with no history.
+#[uniffi::export]
+pub fn suggest_starting_grind(
+    history: Vec<TastedShot>,
+    targets: &Targets,
+    step: f64,
+) -> Option<f64> {
+    for entry in &history {
+        if advise(&entry.shot, entry.taste, targets).dialed_in {
+            return Some(entry.shot.grind_setting);
+        }
+    }
+    let latest = history.first()?;
+    let advice = advise(&latest.shot, latest.taste, targets);
+    advice
+        .adjustments
+        .iter()
+        .find_map(|a| suggested_grind(latest.shot.grind_setting, a, step))
+        .or(Some(latest.shot.grind_setting))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -286,6 +317,38 @@ mod tests {
         let advice = advise(&shot(12.0, 18.0, 54.0, 28.0), Taste::Sour, &espresso_targets());
         // First adjustment is the yield fix.
         assert_eq!(suggested_grind(12.0, &advice.adjustments[0], 0.5), None);
+    }
+
+    #[test]
+    fn starting_grind_prefers_most_recent_dialed_in_shot() {
+        let history = vec![
+            // Newest: sour experiment at 11.0.
+            TastedShot { shot: shot(11.0, 18.0, 36.0, 26.0), taste: Taste::Sour },
+            // Earlier: dialed in at 12.5.
+            TastedShot { shot: shot(12.5, 18.0, 36.0, 28.0), taste: Taste::Balanced },
+        ];
+        assert_eq!(
+            suggest_starting_grind(history, &espresso_targets(), 0.5),
+            Some(12.5)
+        );
+    }
+
+    #[test]
+    fn starting_grind_applies_advice_when_never_dialed_in() {
+        // Only shot was sour + fast at 14.0 → suggest the large finer move.
+        let history = vec![TastedShot {
+            shot: shot(14.0, 18.0, 36.0, 19.0),
+            taste: Taste::Sour,
+        }];
+        assert_eq!(
+            suggest_starting_grind(history, &espresso_targets(), 0.5),
+            Some(12.5)
+        );
+    }
+
+    #[test]
+    fn starting_grind_none_without_history() {
+        assert_eq!(suggest_starting_grind(vec![], &espresso_targets(), 0.5), None);
     }
 
     #[test]

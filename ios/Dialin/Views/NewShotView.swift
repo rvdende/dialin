@@ -17,6 +17,17 @@ struct NewShotView: View {
             Form {
                 Section("Bean") {
                     TextField("Bean name", text: $beanName)
+                    if let suggestion = store.startingGrind(forBean: beanName),
+                       suggestion != grindSetting {
+                        Button {
+                            grindSetting = suggestion
+                        } label: {
+                            Label(
+                                "Start at grind \(suggestion, specifier: "%.1f") (from this bean's history)",
+                                systemImage: "wand.and.stars"
+                            )
+                        }
+                    }
                 }
                 Section("Shot") {
                     numberRow("Grind setting", value: $grindSetting, step: 0.5, format: "%.1f")

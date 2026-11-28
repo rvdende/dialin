@@ -77,6 +77,19 @@ final class ShotStore: ObservableObject {
         save()
     }
 
+    /// Where to set the grinder for this bean, from its logged history
+    /// (prefers the latest dialed-in shot; otherwise applies engine advice to
+    /// the latest attempt). `nil` for a bean with no history.
+    func startingGrind(forBean name: String, step: Double = 0.5) -> Double? {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return nil }
+        let history = shots
+            .filter { $0.beanName.caseInsensitiveCompare(trimmed) == .orderedSame }
+            .map { TastedShot(shot: $0.coreShot, taste: $0.taste.coreTaste) }
+        guard !history.isEmpty else { return nil }
+        return suggestStartingGrind(history: history, targets: espressoTargets(), step: step)
+    }
+
     func delete(at offsets: IndexSet) {
         // Foundation-only (remove(atOffsets:) is a SwiftUI extension, and this
         // file must stand without SwiftUI so the model layer stays portable).
