@@ -1,0 +1,22 @@
+[package]
+name = "dialin-core"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "dialin_core"
+crate-type = ["lib", "staticlib", "cdylib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["cli"]
+
+[features]
+cli = ["uniffi/cli"]
+
+[dependencies]
+uniffi = "0.30"
+
+[profile.release]
+lto = true

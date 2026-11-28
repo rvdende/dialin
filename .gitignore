@@ -1,0 +1,9 @@
+target/
+*.xcuserdata/
+xcuserdata/
+DerivedData/
+.DS_Store
+build/
+ios/.build/
+ios/Frameworks/
+ios/Dialin.xcodeproj/
