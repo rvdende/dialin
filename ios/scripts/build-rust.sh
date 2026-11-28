@@ -13,11 +13,13 @@ for target in aarch64-apple-ios aarch64-apple-ios-sim; do
   cargo build --manifest-path "$CORE/Cargo.toml" --release --target "$target"
 done
 
-# Host build feeds the binding generator (it reads exported symbols from the dylib).
+# Host build feeds the binding generator (it reads exported symbols from the
+# dylib). uniffi-bindgen resolves the crate via `cargo metadata` from the CWD,
+# so run it from inside the crate.
 cargo build --manifest-path "$CORE/Cargo.toml"
-cargo run --manifest-path "$CORE/Cargo.toml" --features cli --bin uniffi-bindgen -- \
-  generate --library "$CORE/target/debug/libdialin_core.dylib" \
-  --language swift --out-dir "$IOS/Generated"
+(cd "$CORE" && cargo run --features cli --bin uniffi-bindgen -- \
+  generate --library target/debug/libdialin_core.dylib \
+  --language swift --out-dir ../ios/Generated)
 
 # The xcframework carries the C header + modulemap so the generated Swift
 # can `import dialin_coreFFI`.
