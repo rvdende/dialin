@@ -5,9 +5,8 @@ struct ShotDetailView: View {
     let shot: LoggedShot
     @EnvironmentObject private var store: ShotStore
 
-    /// Smallest meaningful move on the grinder dial. Hardcoded until grinders
-    /// become first-class entities with their own step size.
-    private let grinderStep = 0.5
+    /// Smallest meaningful move on this shot's grinder dial.
+    private var grinderStep: Double { store.step(for: shot) }
 
     private var advice: Advice { store.advice(for: shot) }
 
@@ -22,6 +21,9 @@ struct ShotDetailView: View {
                 row("Time", String(format: "%.0f s", shot.brewTimeS))
                 if let temp = shot.tempC {
                     row("Temperature", String(format: "%.1f °C", temp))
+                }
+                if let grinder = shot.grinderName {
+                    row("Grinder", grinder)
                 }
                 row("Taste", shot.taste.label)
             }

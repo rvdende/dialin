@@ -16,6 +16,8 @@ struct LoggedShot: Identifiable, Codable {
     var taste: TasteChoice
     /// Optional so shots saved before styles existed still decode (as espresso).
     var style: StyleChoice?
+    /// Which grinder produced this shot; optional for the same legacy reason.
+    var grinderName: String?
 
     var effectiveStyle: StyleChoice { style ?? .espresso }
 
@@ -103,14 +105,27 @@ struct TargetOverride: Codable, Equatable {
     }
 }
 
+/// A grinder and the smallest meaningful move on its dial.
+struct Grinder: Identifiable, Codable, Equatable {
+    var id = UUID()
+    var name: String
+    var step: Double
+}
+
 @MainActor
 final class ShotStore: ObservableObject {
     @Published private(set) var shots: [LoggedShot] = []
     /// Keyed by `overrideKey(bean:style:)`.
     @Published private(set) var targetOverrides: [String: TargetOverride] = [:]
+    @Published var grinders: [Grinder] = [] {
+        didSet { if grinders != oldValue { saveGrinders() } }
+    }
+
+    static let fallbackStep = 0.5
 
     private let fileURL: URL
     private let targetsURL: URL
+    private let grindersURL: URL
 
     /// `fileURL` is injectable for tests; the default is the app's documents
     /// directory. Target overrides live beside it.
@@ -121,7 +136,23 @@ final class ShotStore: ObservableObject {
         self.fileURL = shotsURL
         self.targetsURL = shotsURL.deletingLastPathComponent()
             .appendingPathComponent("targets.json")
+        self.grindersURL = shotsURL.deletingLastPathComponent()
+            .appendingPathComponent("grinders.json")
         load()
+    }
+
+    // MARK: Grinders
+
+    /// Dial step for a named grinder; the fallback when unknown or unnamed.
+    func step(forGrinderNamed name: String?) -> Double {
+        guard let name else { return Self.fallbackStep }
+        return grinders.first {
+            $0.name.caseInsensitiveCompare(name) == .orderedSame
+        }?.step ?? Self.fallbackStep
+    }
+
+    func step(for shot: LoggedShot) -> Double {
+        step(forGrinderNamed: shot.grinderName)
     }
 
     // MARK: Targets
@@ -207,6 +238,10 @@ final class ShotStore: ObservableObject {
            let decoded = try? JSONDecoder().decode([String: TargetOverride].self, from: data) {
             targetOverrides = decoded
         }
+        if let data = try? Data(contentsOf: grindersURL),
+           let decoded = try? JSONDecoder().decode([Grinder].self, from: data) {
+            grinders = decoded
+        }
     }
 
     private func save() {
@@ -217,5 +252,10 @@ final class ShotStore: ObservableObject {
     private func saveTargets() {
         guard let data = try? JSONEncoder().encode(targetOverrides) else { return }
         try? data.write(to: targetsURL, options: .atomic)
+    }
+
+    private func saveGrinders() {
+        guard let data = try? JSONEncoder().encode(grinders) else { return }
+        try? data.write(to: grindersURL, options: .atomic)
     }
 }

@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject private var store: ShotStore
     @State private var showingNewShot = false
+    @State private var showingGrinders = false
 
     var body: some View {
         NavigationStack {
@@ -56,9 +57,19 @@ struct ContentView: View {
                         Label("New Shot", systemImage: "plus")
                     }
                 }
+                ToolbarItem(placement: .secondaryAction) {
+                    Button {
+                        showingGrinders = true
+                    } label: {
+                        Label("Grinders", systemImage: "dial.medium")
+                    }
+                }
             }
             .sheet(isPresented: $showingNewShot) {
                 NewShotView()
+            }
+            .sheet(isPresented: $showingGrinders) {
+                GrindersView()
             }
         }
     }

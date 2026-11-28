@@ -68,6 +68,7 @@ open ios/Dialin.xcodeproj       # build & run from Xcode
       bean+style-aware starting-grind suggestions from history
 - [x] User-tunable targets per bean + style (persisted overrides; advice,
       history suggestions and trend bands all use them)
-- [ ] Machines/grinders as first-class entities (per-grinder step size)
+- [x] Grinders as entities with per-grinder dial step; shots record their
+      grinder and advice converts to dial numbers with its step
 - [x] Per-bean trends: shot list grouped by bean, grind + brew-time charts
       with CVD-safe diverging taste encoding (Swift Charts)

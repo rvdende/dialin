@@ -12,6 +12,9 @@ struct NewShotView: View {
     @State private var tempC: Double? = 93.0
     @State private var taste: TasteChoice = .balanced
     @State private var style: StyleChoice = .espresso
+    @State private var grinderName: String?
+
+    private var grinderStep: Double { store.step(forGrinderNamed: grinderName) }
 
     var body: some View {
         NavigationStack {
@@ -24,8 +27,17 @@ struct NewShotView: View {
                         }
                     }
                     .pickerStyle(.segmented)
-                    if let suggestion = store.startingGrind(forBean: beanName, style: style),
-                       suggestion != grindSetting {
+                    if !store.grinders.isEmpty {
+                        Picker("Grinder", selection: $grinderName) {
+                            Text("None").tag(String?.none)
+                            ForEach(store.grinders) { grinder in
+                                Text(grinder.name).tag(String?.some(grinder.name))
+                            }
+                        }
+                    }
+                    if let suggestion = store.startingGrind(
+                        forBean: beanName, style: style, step: grinderStep
+                    ), suggestion != grindSetting {
                         Button {
                             grindSetting = suggestion
                         } label: {
@@ -37,7 +49,7 @@ struct NewShotView: View {
                     }
                 }
                 Section("Shot") {
-                    numberRow("Grind setting", value: $grindSetting, step: 0.5, format: "%.1f")
+                    numberRow("Grind setting", value: $grindSetting, step: grinderStep, format: "%.1f")
                     numberRow("Dose (g)", value: $doseG, step: 0.5, format: "%.1f")
                     numberRow("Yield (g)", value: $yieldG, step: 1.0, format: "%.1f")
                     numberRow("Time (s)", value: $brewTimeS, step: 1.0, format: "%.0f")
@@ -79,7 +91,8 @@ struct NewShotView: View {
                             brewTimeS: brewTimeS,
                             tempC: tempC,
                             taste: taste,
-                            style: style
+                            style: style,
+                            grinderName: grinderName
                         ))
                         dismiss()
                     }
