@@ -14,6 +14,12 @@ struct LoggedShot: Identifiable, Codable {
     var brewTimeS: Double
     var tempC: Double?
     var taste: TasteChoice
+    /// Optional so shots saved before styles existed still decode (as espresso).
+    var style: StyleChoice?
+
+    var effectiveStyle: StyleChoice { style ?? .espresso }
+
+    var targets: Targets { targetsFor(style: effectiveStyle.coreStyle) }
 
     var coreShot: Shot {
         Shot(
@@ -26,7 +32,7 @@ struct LoggedShot: Identifiable, Codable {
     }
 
     var advice: Advice {
-        advise(shot: coreShot, taste: taste.coreTaste, targets: espressoTargets())
+        advise(shot: coreShot, taste: taste.coreTaste, targets: targets)
     }
 
     var ratio: Double {
@@ -57,6 +63,29 @@ enum TasteChoice: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+/// Codable mirror of the core `BrewStyle` enum.
+enum StyleChoice: String, Codable, CaseIterable, Identifiable {
+    case ristretto, espresso, lungo
+
+    var id: String { rawValue }
+
+    var coreStyle: BrewStyle {
+        switch self {
+        case .ristretto: .ristretto
+        case .espresso: .espresso
+        case .lungo: .lungo
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .ristretto: "Ristretto"
+        case .espresso: "Espresso"
+        case .lungo: "Lungo"
+        }
+    }
+}
+
 @MainActor
 final class ShotStore: ObservableObject {
     @Published private(set) var shots: [LoggedShot] = []
@@ -77,17 +106,28 @@ final class ShotStore: ObservableObject {
         save()
     }
 
-    /// Where to set the grinder for this bean, from its logged history
-    /// (prefers the latest dialed-in shot; otherwise applies engine advice to
-    /// the latest attempt). `nil` for a bean with no history.
-    func startingGrind(forBean name: String, step: Double = 0.5) -> Double? {
+    /// Where to set the grinder for this bean and style, from its logged
+    /// history (prefers the latest dialed-in shot; otherwise applies engine
+    /// advice to the latest attempt). `nil` with no matching history.
+    func startingGrind(
+        forBean name: String,
+        style: StyleChoice = .espresso,
+        step: Double = 0.5
+    ) -> Double? {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return nil }
         let history = shots
-            .filter { $0.beanName.caseInsensitiveCompare(trimmed) == .orderedSame }
+            .filter {
+                $0.beanName.caseInsensitiveCompare(trimmed) == .orderedSame
+                    && $0.effectiveStyle == style
+            }
             .map { TastedShot(shot: $0.coreShot, taste: $0.taste.coreTaste) }
         guard !history.isEmpty else { return nil }
-        return suggestStartingGrind(history: history, targets: espressoTargets(), step: step)
+        return suggestStartingGrind(
+            history: history,
+            targets: targetsFor(style: style.coreStyle),
+            step: step
+        )
     }
 
     func delete(at offsets: IndexSet) {

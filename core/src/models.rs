@@ -43,10 +43,39 @@ pub struct Targets {
 
 #[uniffi::export]
 pub fn espresso_targets() -> Targets {
-    Targets {
-        ratio: 2.0,
-        time_low_s: 25.0,
-        time_high_s: 32.0,
+    targets_for(BrewStyle::Espresso)
+}
+
+/// How the shot is meant to be pulled. Sets the default targets.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum BrewStyle {
+    /// Short and intense, ~1:1.5.
+    Ristretto,
+    /// The classic, ~1:2.
+    Espresso,
+    /// Long and lighter-bodied, ~1:3.
+    Lungo,
+}
+
+/// Standard targets for a brew style; starting points the user can tune later.
+#[uniffi::export]
+pub fn targets_for(style: BrewStyle) -> Targets {
+    match style {
+        BrewStyle::Ristretto => Targets {
+            ratio: 1.5,
+            time_low_s: 25.0,
+            time_high_s: 32.0,
+        },
+        BrewStyle::Espresso => Targets {
+            ratio: 2.0,
+            time_low_s: 25.0,
+            time_high_s: 32.0,
+        },
+        BrewStyle::Lungo => Targets {
+            ratio: 3.0,
+            time_low_s: 30.0,
+            time_high_s: 40.0,
+        },
     }
 }
 

@@ -860,6 +860,90 @@ public func FfiConverterTypeTastedShot_lower(_ value: TastedShot) -> RustBuffer 
 
 // Note that we don't yet support `indirect` for enums.
 // See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
+/**
+ * How the shot is meant to be pulled. Sets the default targets.
+ */
+
+public enum BrewStyle: Equatable, Hashable {
+    
+    /**
+     * Short and intense, ~1:1.5.
+     */
+    case ristretto
+    /**
+     * The classic, ~1:2.
+     */
+    case espresso
+    /**
+     * Long and lighter-bodied, ~1:3.
+     */
+    case lungo
+
+
+
+}
+
+#if compiler(>=6)
+extension BrewStyle: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeBrewStyle: FfiConverterRustBuffer {
+    typealias SwiftType = BrewStyle
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> BrewStyle {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .ristretto
+        
+        case 2: return .espresso
+        
+        case 3: return .lungo
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: BrewStyle, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .ristretto:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .espresso:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .lungo:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBrewStyle_lift(_ buf: RustBuffer) throws -> BrewStyle {
+    return try FfiConverterTypeBrewStyle.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBrewStyle_lower(_ value: BrewStyle) -> RustBuffer {
+    return FfiConverterTypeBrewStyle.lower(value)
+}
+
+
+// Note that we don't yet support `indirect` for enums.
+// See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
 
 public enum Direction: Equatable, Hashable {
     
@@ -1288,6 +1372,16 @@ public func suggestedGrind(current: Double, adjustment: Adjustment, step: Double
     )
 })
 }
+/**
+ * Standard targets for a brew style; starting points the user can tune later.
+ */
+public func targetsFor(style: BrewStyle) -> Targets  {
+    return try!  FfiConverterTypeTargets_lift(try! rustCall() {
+    uniffi_dialin_core_fn_func_targets_for(
+        FfiConverterTypeBrewStyle_lower(style),$0
+    )
+})
+}
 
 private enum InitializationResult {
     case ok
@@ -1317,6 +1411,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dialin_core_checksum_func_suggested_grind() != 1970) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dialin_core_checksum_func_targets_for() != 2319) {
         return InitializationResult.apiChecksumMismatch
     }
 

@@ -6,6 +6,9 @@
 
 use crate::models::{Shot, Targets, Taste};
 
+#[cfg(test)]
+use crate::models::{targets_for, BrewStyle};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum Parameter {
     GrindSize,
@@ -317,6 +320,16 @@ mod tests {
         let advice = advise(&shot(12.0, 18.0, 54.0, 28.0), Taste::Sour, &espresso_targets());
         // First adjustment is the yield fix.
         assert_eq!(suggested_grind(12.0, &advice.adjustments[0], 0.5), None);
+    }
+
+    #[test]
+    fn style_targets_judge_the_same_shot_differently() {
+        // 18 g → 36 g in 28 s: dialed in as espresso, way over as ristretto.
+        let s = shot(12.0, 18.0, 36.0, 28.0);
+        assert!(advise(&s, Taste::Balanced, &targets_for(BrewStyle::Espresso)).dialed_in);
+        let ristretto = advise(&s, Taste::Balanced, &targets_for(BrewStyle::Ristretto));
+        assert_eq!(ristretto.adjustments[0].parameter, Parameter::YieldAmount);
+        assert_eq!(ristretto.adjustments[0].direction, Direction::Decrease);
     }
 
     #[test]

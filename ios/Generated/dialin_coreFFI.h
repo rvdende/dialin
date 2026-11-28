@@ -269,6 +269,11 @@ RustBuffer uniffi_dialin_core_fn_func_suggest_starting_grind(RustBuffer history,
 RustBuffer uniffi_dialin_core_fn_func_suggested_grind(double current, RustBuffer adjustment, double step, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DIALIN_CORE_FN_FUNC_TARGETS_FOR
+#define UNIFFI_FFIDEF_UNIFFI_DIALIN_CORE_FN_FUNC_TARGETS_FOR
+RustBuffer uniffi_dialin_core_fn_func_targets_for(RustBuffer style, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_FFI_DIALIN_CORE_RUSTBUFFER_ALLOC
 #define UNIFFI_FFIDEF_FFI_DIALIN_CORE_RUSTBUFFER_ALLOC
 RustBuffer ffi_dialin_core_rustbuffer_alloc(uint64_t size, RustCallStatus *_Nonnull out_status
@@ -556,6 +561,12 @@ uint16_t uniffi_dialin_core_checksum_func_suggest_starting_grind(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DIALIN_CORE_CHECKSUM_FUNC_SUGGESTED_GRIND
 #define UNIFFI_FFIDEF_UNIFFI_DIALIN_CORE_CHECKSUM_FUNC_SUGGESTED_GRIND
 uint16_t uniffi_dialin_core_checksum_func_suggested_grind(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DIALIN_CORE_CHECKSUM_FUNC_TARGETS_FOR
+#define UNIFFI_FFIDEF_UNIFFI_DIALIN_CORE_CHECKSUM_FUNC_TARGETS_FOR
+uint16_t uniffi_dialin_core_checksum_func_targets_for(void
     
 );
 #endif

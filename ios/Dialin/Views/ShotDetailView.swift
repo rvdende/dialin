@@ -13,6 +13,7 @@ struct ShotDetailView: View {
     var body: some View {
         List {
             Section("Shot") {
+                row("Style", shot.effectiveStyle.label)
                 row("Grind", String(format: "%.1f", shot.grindSetting))
                 row("Dose", String(format: "%.1f g", shot.doseG))
                 row("Yield", String(format: "%.1f g", shot.yieldG))

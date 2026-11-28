@@ -11,13 +11,20 @@ struct NewShotView: View {
     @State private var brewTimeS = 28.0
     @State private var tempC: Double? = 93.0
     @State private var taste: TasteChoice = .balanced
+    @State private var style: StyleChoice = .espresso
 
     var body: some View {
         NavigationStack {
             Form {
                 Section("Bean") {
                     TextField("Bean name", text: $beanName)
-                    if let suggestion = store.startingGrind(forBean: beanName),
+                    Picker("Style", selection: $style) {
+                        ForEach(StyleChoice.allCases) { choice in
+                            Text(choice.label).tag(choice)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    if let suggestion = store.startingGrind(forBean: beanName, style: style),
                        suggestion != grindSetting {
                         Button {
                             grindSetting = suggestion
@@ -71,7 +78,8 @@ struct NewShotView: View {
                             yieldG: yieldG,
                             brewTimeS: brewTimeS,
                             tempC: tempC,
-                            taste: taste
+                            taste: taste,
+                            style: style
                         ))
                         dismiss()
                     }

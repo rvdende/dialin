@@ -64,5 +64,7 @@ open ios/Dialin.xcodeproj       # build & run from Xcode
       verified by a round-trip test through the live FFI
 - [x] `Dialin.xcodeproj` checked in
 - [ ] First build in Xcode (blocked on installing full Xcode)
-- [ ] Beans/machines as first-class entities, per-bean targets
+- [x] Brew styles (ristretto / espresso / lungo) with per-style targets;
+      bean+style-aware starting-grind suggestions from history
+- [ ] Beans/machines as first-class entities, user-tunable targets
 - [ ] Shot history charts, grind-setting trends
