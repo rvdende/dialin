@@ -20,8 +20,10 @@ next one.
     script; committed so the repo is browsable)
   - `scripts/build-rust.sh` — builds the Rust static libs for device +
     simulator and packages `Frameworks/DialinCore.xcframework`
-  - `project.yml` — [XcodeGen](https://github.com/yonaskolb/XcodeGen) spec
-    that generates `Dialin.xcodeproj`
+  - `Dialin.xcodeproj` — checked in (hand-written, Xcode 16 synchronized-group
+    format); `project.yml` is an equivalent
+    [XcodeGen](https://github.com/yonaskolb/XcodeGen) spec kept as a fallback
+    if the project file ever needs regenerating
 
 Why this split: UI frameworks don't port — gpui has no iOS backend, and the
 cross-platform Rust GUI options (Slint, Dioxus) don't feel native on iPhone.
@@ -41,22 +43,23 @@ The iOS app needs **full Xcode** (not just Command Line Tools), plus:
 
 ```sh
 rustup target add aarch64-apple-ios aarch64-apple-ios-sim
-brew install xcodegen
 ```
 
 Then:
 
 ```sh
 ./ios/scripts/build-rust.sh     # Rust → DialinCore.xcframework + Swift bindings
-cd ios && xcodegen generate     # → Dialin.xcodeproj
-open Dialin.xcodeproj           # build & run from Xcode
+open ios/Dialin.xcodeproj       # build & run from Xcode
 ```
 
 ## Status
 
-- [x] Core models + dial-in engine with tests (7 passing)
-- [x] UniFFI Swift bindings generating cleanly
-- [x] SwiftUI app sources (list, new-shot form, advice view)
+- [x] Core models + dial-in engine with tests (9 passing)
+- [x] UniFFI Swift bindings generating cleanly; FFI verified end-to-end by a
+      macOS smoke test (bindings compiled and run against the Rust dylib)
+- [x] SwiftUI app sources (list, new-shot form, advice view with concrete
+      "try grind X" suggestions)
+- [x] `Dialin.xcodeproj` checked in
 - [ ] First build in Xcode (blocked on installing full Xcode)
 - [ ] Beans/machines as first-class entities, per-bean targets
 - [ ] Shot history charts, grind-setting trends

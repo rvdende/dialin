@@ -6,4 +6,3 @@ DerivedData/
 build/
 ios/.build/
 ios/Frameworks/
-ios/Dialin.xcodeproj/
