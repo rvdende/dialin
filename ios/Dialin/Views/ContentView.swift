@@ -60,12 +60,9 @@ struct ShotRow: View {
                         .foregroundStyle(.green)
                 }
             }
-            Text(
-                "\(shot.doseG, specifier: "%.1f") g → \(shot.yieldG, specifier: "%.1f") g · "
-                + "\(shot.brewTimeS, specifier: "%.0f") s · grind \(shot.grindSetting, specifier: "%.1f")"
-            )
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
+            Text("\(shot.doseG, specifier: "%.1f") g → \(shot.yieldG, specifier: "%.1f") g · \(shot.brewTimeS, specifier: "%.0f") s · grind \(shot.grindSetting, specifier: "%.1f")")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
             Text(shot.date, style: .date)
                 .font(.caption)
                 .foregroundStyle(.tertiary)

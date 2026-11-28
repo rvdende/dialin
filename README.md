@@ -59,6 +59,9 @@ open ios/Dialin.xcodeproj       # build & run from Xcode
       macOS smoke test (bindings compiled and run against the Rust dylib)
 - [x] SwiftUI app sources (list, new-shot form, advice view with concrete
       "try grind X" suggestions)
+- [x] Whole app compiles against macOS SwiftUI (small platform shim), so the
+      code is fully type-checked against a real SDK; `ShotStore` persistence
+      verified by a round-trip test through the live FFI
 - [x] `Dialin.xcodeproj` checked in
 - [ ] First build in Xcode (blocked on installing full Xcode)
 - [ ] Beans/machines as first-class entities, per-bean targets

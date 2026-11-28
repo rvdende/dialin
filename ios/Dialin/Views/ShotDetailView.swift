@@ -44,7 +44,7 @@ struct ShotDetailView: View {
             }
         }
         .navigationTitle(shot.beanName.isEmpty ? "Shot" : shot.beanName)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
     }
 
     private func row(_ label: String, _ value: String) -> some View {

@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 /// A logged shot: the brew parameters plus context the core doesn't own
@@ -60,12 +61,14 @@ enum TasteChoice: String, Codable, CaseIterable, Identifiable {
 final class ShotStore: ObservableObject {
     @Published private(set) var shots: [LoggedShot] = []
 
-    private let fileURL: URL = {
-        let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        return dir.appendingPathComponent("shots.json")
-    }()
+    private let fileURL: URL
 
-    init() {
+    /// `fileURL` is injectable for tests; the default is the app's documents
+    /// directory.
+    init(fileURL: URL? = nil) {
+        self.fileURL = fileURL ?? FileManager.default
+            .urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("shots.json")
         load()
     }
 
@@ -75,7 +78,11 @@ final class ShotStore: ObservableObject {
     }
 
     func delete(at offsets: IndexSet) {
-        shots.remove(atOffsets: offsets)
+        // Foundation-only (remove(atOffsets:) is a SwiftUI extension, and this
+        // file must stand without SwiftUI so the model layer stays portable).
+        for index in offsets.sorted(by: >) where shots.indices.contains(index) {
+            shots.remove(at: index)
+        }
         save()
     }
 

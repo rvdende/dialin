@@ -46,7 +46,7 @@ struct NewShotView: View {
                 }
             }
             .navigationTitle("New Shot")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
