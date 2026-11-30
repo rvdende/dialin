@@ -12,9 +12,12 @@ per-platform.
   Run it after any change to core or app code.
 - `cd core && cargo test` — Rust core tests only.
 - `./ios/scripts/build-rust.sh` then `open ios/Dialin.xcodeproj` — the real
-  iOS build. **Requires full Xcode** (not Command Line Tools); as of 2026-11-28
-  Xcode is not installed on this machine, so the app has never been compiled
-  against the iOS SDK — expect possible minor fixes on first build.
+  iOS build. Xcode 26.3 is installed — the newest this Mac (Intel, macOS 15.8)
+  can ever run, since it can't upgrade to macOS 26. The app runs on a physical
+  iPhone 16e as of 2026-11-30.
+- Signing: free Personal Team for `rouan@netron.dev` (team `A97M67XQYQ`),
+  bundle ID `dev.netron.dialin`. Free-tier installs expire after 7 days —
+  re-run from Xcode to refresh.
 
 ## Rules
 

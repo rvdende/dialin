@@ -3,43 +3,21 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		D1A710000000000000000001 /* DialinCore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = D1A710000000000000000002 /* DialinCore.xcframework */; };
+		D1A710000000000000000001 /* Frameworks/DialinCore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = D1A710000000000000000002 /* Frameworks/DialinCore.xcframework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		D1A710000000000000000002 /* DialinCore.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = Frameworks/DialinCore.xcframework; sourceTree = "<group>"; };
+		D1A710000000000000000002 /* Frameworks/DialinCore.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = Frameworks/DialinCore.xcframework; sourceTree = "<group>"; };
 		D1A710000000000000000003 /* Dialin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Dialin.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		D1A710000000000000000013 /* Exceptions for "Generated" folder in "Dialin" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				dialin_coreFFI.h,
-				dialin_coreFFI.modulemap,
-			);
-			target = D1A710000000000000000009 /* Dialin */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		D1A710000000000000000004 /* Dialin */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Dialin;
-			sourceTree = "<group>";
-		};
-		D1A710000000000000000005 /* Generated */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				D1A710000000000000000013 /* Exceptions for "Generated" folder in "Dialin" target */,
-			);
-			path = Generated;
-			sourceTree = "<group>";
-		};
+		D1A710000000000000000004 /* Dialin */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Dialin; sourceTree = "<group>"; };
+		D1A710000000000000000005 /* Generated */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Generated; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -47,7 +25,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D1A710000000000000000001 /* DialinCore.xcframework in Frameworks */,
+				D1A710000000000000000001 /* Frameworks/DialinCore.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -59,7 +37,7 @@
 			children = (
 				D1A710000000000000000004 /* Dialin */,
 				D1A710000000000000000005 /* Generated */,
-				D1A710000000000000000002 /* DialinCore.xcframework */,
+				D1A710000000000000000002 /* Frameworks/DialinCore.xcframework */,
 				D1A710000000000000000008 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -121,7 +99,6 @@
 			);
 			mainGroup = D1A710000000000000000007;
 			minimizedProjectReferenceProxies = 1;
-			preferredProjectObjectVersion = 77;
 			productRefGroup = D1A710000000000000000008 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -207,8 +184,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = A97M67XQYQ;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -220,8 +199,9 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.8bo.Dialin;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.netron.dialin;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -232,8 +212,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = A97M67XQYQ;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -245,8 +227,9 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.8bo.Dialin;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.netron.dialin;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
